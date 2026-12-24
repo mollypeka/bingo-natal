@@ -55,7 +55,7 @@ dialog form{display:grid;gap:12px}dialog .bt{display:flex;flex-wrap:wrap;gap:8px
 #noel{position:fixed;top:22vh;left:0;width:300px;z-index:6;pointer-events:none;transform:translateX(-320px)}#noel.voa{animation:voa 5s linear}@keyframes voa{50%{transform:translate(45vw,-50px) rotate(-5deg)}to{transform:translate(105vw,-20px)}}
 #recado{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;z-index:9;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#nome{border:2px solid #d9b9b3}.jog .foto{flex:none;background:#0b4127}.casa{display:grid;gap:14px;max-width:520px}.casa button{font:400 28px var(--big);min-height:84px;width:100%}.casa .j{background:var(--gold);color:var(--ink)}.casa .a{background:var(--pine)}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#0b4127;padding:6px;border-radius:16px}#painel .modos button{background:none}#painel .modos button[aria-pressed=true]{background:var(--snow);color:var(--ink)}.bloco{display:grid;gap:14px}#nome{border:2px solid #d9b9b3}.jog .foto{flex:none;background:#0b4127}.casa{display:grid;gap:14px;max-width:520px}.casa button{font:400 28px var(--big);min-height:84px;width:100%}.casa .j{background:var(--gold);color:var(--ink)}.casa .a{background:var(--pine)}
 .foto{border-radius:50%;object-fit:cover;flex:none;display:grid;place-content:center;background:var(--pine);color:#fff;font:400 20px var(--big);width:48px;height:48px}.foto.g{width:76px;height:76px;font-size:32px}
 .quem{display:flex;gap:14px;align-items:center;margin-bottom:16px}
 .pega{display:flex;gap:14px;align-items:center;cursor:pointer;min-height:76px}.pega input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.pega:focus-within{outline:3px solid var(--gold);border-radius:12px}
@@ -95,13 +95,15 @@ dialog form{display:grid;gap:12px}dialog .bt{display:flex;flex-wrap:wrap;gap:8px
 
 <section id="painel" hidden><div class="wrap">
 <div class="cab" style="margin:0"><h2>Administrador</h2><button id="sair">Sair</button></div>
-<p id="situ" style="text-align:left"></p>
+<div class="modos" role="group" aria-label="Modo de jogo"><button id="mGrupo" aria-pressed="true">Em grupo</button><button id="mSolo" aria-pressed="false">Isolado</button></div>
+<div id="bSolo" class="bloco" hidden><p style="font-weight:700">Só gira a bolinha, para quem joga com cartela física. Não mexe no jogo em grupo.</p><button class="go" id="girarSolo">Girar a bolinha</button><button id="zeraSolo">Começar de novo</button></div>
+<div id="bGrupo" class="bloco"><p id="situ" style="text-align:left"></p>
 <button class="go" id="girar">Girar a bolinha</button>
 <div class="op"><label>Cartelas por pessoa<select id="qtd"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Valem por<select id="horas"><option value="1">1 hora</option><option value="2">2 horas</option><option value="3">3 horas</option><option value="5" selected>5 horas</option></select></label><label>Ganha com<select id="modo"><option value="cheia">Cartela cheia</option><option value="linha">Uma linha</option></select></label></div>
 <button class="go" id="gerar">Gerar cartelas para todos</button>
 <button id="faltam" hidden></button>
 <div><h3 id="nJog" style="font-size:22px;margin-bottom:8px"></h3><div id="lista"></div></div>
-<div id="blocoVit" hidden><h3 style="font-size:22px">Quem já ganhou</h3><ul id="vit"></ul></div>
+<div id="blocoVit" hidden><h3 style="font-size:22px">Quem já ganhou</h3><ul id="vit"></ul></div></div>
 </div></section>
 
 <section class="verm" id="vBolas" hidden><div class="wrap"><div class="cab"><h2>Bolas que saíram</h2><strong id="conta"></strong></div><div id="quadro"></div>
@@ -141,6 +143,9 @@ const falta=(nums,set,modo)=>{const f=ix=>ix.filter(i=>nums[i]&&!set.has(nums[i]
 const chave=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 let db,auth,admUid=null,uid=null,jogs={},carts={},jogo=null,marcas={},erros={},chamadas={},copias=null,vits=[],eu=mem.get('eu'),tela=mem.get('tela')||'inicio',pronto={},vistas=null,vistaId=null,girando=false,ocupado=false,dif=0,som=false,ac,fotoNova='',abertos=new Set(),errado=null;
+// modo isolado: sorteio só neste aparelho, separado do jogo em grupo
+let modo=mem.get('modo')==='solo'?'solo':'grupo',soloB=[],soloV=0,soloGira=false;
+try{const x=JSON.parse(mem.get('solo')||'[]');if(Array.isArray(x))soloB=[...new Set(x)].filter(n=>Number.isInteger(n)&&n>0&&n<76)}catch{}soloV=soloB.length;
 const agora=()=>Date.now()+dif,sou=()=>!!uid&&uid===admUid,vencido=()=>!!jogo&&agora()>jogo.expira;
 const bolas=()=>Object.entries(jogo?.bolas||{}).sort((a,b)=>a[1]-b[1]).map(([k])=>+k.slice(1)),gan=()=>jogo?.ganhadores||[];
 const cartas=id=>vencido()||!jogo?[]:Object.values(carts[id]||{}).sort((a,b)=>a.n-b.n);
@@ -155,7 +160,8 @@ const vai=t=>{tela=t;mem.set('tela',t);pinta();scrollTo(0,0)};
 const topoCartela=`<div class="gr">${[...L].map(l=>`<b class="c${l}" style="background:var(--${l})">${l}</b>`).join('')}`;
 // ---------- desenho
 function pinta(){
- const bs=bolas().slice(0,vistas??0),set=new Set(bs),u=bs.at(-1),gs=gan(),v=vencido(),adm=sou()&&tela==='admin',jg=tela==='jogador';
+ const v=vencido(),adm=sou()&&tela==='admin',jg=tela==='jogador',solo=adm&&modo==='solo',bs=solo?soloB.slice(0,soloV):bolas().slice(0,vistas??0),set=new Set(bs),u=bs.at(-1),gs=solo?[]:gan();
+ $('globo').classList.toggle('gira',solo?soloGira:girando);
  $('voltar').hidden=!adm&&!jg;$('vInicio').hidden=adm||jg;$('vJogador').hidden=!jg;$('painel').hidden=!adm;$('vBolas').hidden=!adm&&!jg;
  $('ultima').className='enfeite '+(u?'c'+cor(u):'');$('ultima').style.background=u?`var(--${cor(u)})`:'var(--snow)';
  $('ultima').innerHTML=u?`<small>${cor(u)}</small>${+u}`:'<small>Boa</small><small>sorte!</small>';
@@ -163,7 +169,10 @@ function pinta(){
  $('conta').textContent=`${bs.length} de 75`;
  $('quadro').innerHTML=Array.from({length:75},(_,i)=>`<span class="${set.has(i+1)?'s c'+cor(i+1):''}" ${set.has(i+1)?`style="background:var(--${cor(i+1)})"`:''}>${i+1}</span>`).join('');
  $('ganhou').hidden=!gs.length;$('ganhou').querySelector('h2').textContent='Bingo! '+[...new Set(gs.map(g=>g.nome))].join(', ');
- if(jg)pintaJogador(gs,v);if(adm)pintaAdmin(set,v);
+ if(jg)pintaJogador(gs,v);
+ $('bSolo').hidden=!solo;$('bGrupo').hidden=solo;$('mSolo').setAttribute('aria-pressed',solo);$('mGrupo').setAttribute('aria-pressed',!solo);
+ $('girarSolo').disabled=soloGira||soloB.length>=75;$('girarSolo').textContent=soloB.length>=75&&!soloGira?'Saíram todas as bolas':'Girar a bolinha';$('zeraSolo').disabled=soloGira||!soloB.length;
+ if(adm&&!solo)pintaAdmin(set,v);
 }
 function pintaJogador(gs,v){
  const j=jogs[eu],cs=j?cartas(eu):[];$('entrar').hidden=!!j;$('meu').hidden=!j;$('naoEu').hidden=!j;if(!j)return;
@@ -189,8 +198,8 @@ function chegou(){
  const id=jogo?.id||null,n=bolas().length,primeira=vistas===null;
  if(primeira){vistas=n;vistaId=id;festejou=jogo?.fim?id:null}else if(vistaId!==id){vistas=0;vistaId=id}
  if(gan().length&&festejou!==id){festejou=id;toca(true);festa()}
- if(n>vistas&&!girando){girando=true;$('globo').classList.add('gira');pinta();
-  setTimeout(()=>{girando=false;$('globo').classList.remove('gira');vistas=bolas().length;pinta();$('ultima').classList.add('pop');toca()},calmo?0:1500)}
+ if(n>vistas&&!girando){girando=true;pinta();
+  setTimeout(()=>{girando=false;vistas=bolas().length;pinta();$('ultima').classList.add('pop');toca()},calmo?0:1500)}
  else pinta();
  confere();
 }
@@ -238,6 +247,12 @@ const da=(ids,q)=>faz(async()=>{const us=usadas(),up={};let n=maior();for(const 
 $('faltam').onclick=()=>da(lista().filter(x=>!cartas(x.id).length).map(x=>x.id),+$('qtd').value);
 $('girar').onclick=()=>faz(async()=>{if(!jogo||jogo.fim||vencido()||girando)return;
  await db.ref('jogo').transaction(g=>{if(!g)return g;if(g.fim)return;const ja=g.bolas||{},resta=Array.from({length:75},(_,i)=>i+1).filter(n=>!ja['b'+n]);if(!resta.length)return;return{...g,bolas:{...ja,['b'+resta[sorte(resta.length)]]:76-resta.length}}})});
+const muda=m=>{modo=m;mem.set('modo',m);pinta()};
+$('mGrupo').onclick=()=>muda('grupo');$('mSolo').onclick=()=>muda('solo');
+$('girarSolo').onclick=()=>{if(soloGira||soloB.length>=75)return;const ja=new Set(soloB),resta=Array.from({length:75},(_,i)=>i+1).filter(n=>!ja.has(n));
+ soloB.push(resta[sorte(resta.length)]);mem.set('solo',JSON.stringify(soloB));soloGira=true;pinta();
+ setTimeout(()=>{soloGira=false;soloV=soloB.length;pinta();if(modo==='solo'){$('ultima').classList.add('pop');toca()}},calmo?0:1500)};
+$('zeraSolo').onclick=async()=>{if(await pergunta('Apagar as bolas que saíram e começar outro sorteio?','Começar de novo')){soloB=[];soloV=0;mem.set('solo','[]');pinta()}};
 $('lista').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.j,a=b.dataset.a,nome=jogs[id]?.nome,limpa={['cartelas/'+id]:null,['copias/'+id]:null,['marcas/'+id]:null,['chamadas/'+id]:null};
  if(a==='ver'){abertos.has(id)?abertos.delete(id):abertos.add(id);return pinta()}
  if(a==='mais')return da([id],1);
