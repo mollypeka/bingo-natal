@@ -55,7 +55,7 @@ dialog form{display:grid;gap:12px}dialog .bt{display:flex;flex-wrap:wrap;gap:8px
 #noel{position:fixed;top:22vh;left:0;width:300px;z-index:6;pointer-events:none;transform:translateX(-320px)}#noel.voa{animation:voa 5s linear}@keyframes voa{50%{transform:translate(45vw,-50px) rotate(-5deg)}to{transform:translate(105vw,-20px)}}
 #recado{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;z-index:9;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.modos{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#0b4127;padding:6px;border-radius:16px}#painel .modos button{background:none}#painel .modos button[aria-pressed=true]{background:var(--snow);color:var(--ink)}.bloco{display:grid;gap:14px}#nome{border:2px solid #d9b9b3}.jog .foto{flex:none;background:#0b4127}.casa{display:grid;gap:14px;max-width:520px}.casa button{font:400 28px var(--big);min-height:84px;width:100%}.casa .j{background:var(--gold);color:var(--ink)}.casa .a{background:var(--pine)}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#0b4127;padding:6px;border-radius:16px}#painel .modos button{background:none}#painel .modos button[aria-pressed=true]{background:var(--snow);color:var(--ink)}.bloco{display:grid;gap:14px}#pedidos{background:var(--gold);color:var(--ink);border-radius:16px;padding:14px}#pedidos .jog{border-color:#3a0a1040}#pedidos .jog button{color:#fff}#nome{border:2px solid #d9b9b3}.jog .foto{flex:none;background:#0b4127}.casa{display:grid;gap:14px;max-width:520px}.casa button{font:400 28px var(--big);min-height:84px;width:100%}.casa .j{background:var(--gold);color:var(--ink)}.casa .a{background:var(--pine)}
 .foto{border-radius:50%;object-fit:cover;flex:none;display:grid;place-content:center;background:var(--pine);color:#fff;font:400 20px var(--big);width:48px;height:48px}.foto.g{width:76px;height:76px;font-size:32px}
 .quem{display:flex;gap:14px;align-items:center;margin-bottom:16px}
 .pega{display:flex;gap:14px;align-items:center;cursor:pointer;min-height:76px}.pega input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.pega:focus-within{outline:3px solid var(--gold);border-radius:12px}
@@ -95,6 +95,7 @@ dialog form{display:grid;gap:12px}dialog .bt{display:flex;flex-wrap:wrap;gap:8px
 
 <section id="painel" hidden><div class="wrap">
 <div class="cab" style="margin:0"><h2>Administrador</h2><button id="sair">Sair</button></div>
+<div id="pedidos" class="bloco" hidden></div>
 <div class="modos" role="group" aria-label="Modo de jogo"><button id="mGrupo" aria-pressed="true">Em grupo</button><button id="mSolo" aria-pressed="false">Isolado</button></div>
 <div id="bSolo" class="bloco" hidden><p style="font-weight:700">Só gira a bolinha, para quem joga com cartela física. Não mexe no jogo em grupo.</p><button class="go" id="girarSolo">Girar a bolinha</button><button id="zeraSolo">Começar de novo</button></div>
 <div id="bGrupo" class="bloco"><p id="situ" style="text-align:left"></p>
@@ -104,13 +105,14 @@ dialog form{display:grid;gap:12px}dialog .bt{display:flex;flex-wrap:wrap;gap:8px
 <button id="faltam" hidden></button>
 <div><h3 id="nJog" style="font-size:22px;margin-bottom:8px"></h3><div id="lista"></div></div>
 <div id="blocoVit" hidden><h3 style="font-size:22px">Quem já ganhou</h3><ul id="vit"></ul></div></div>
+<div><h3 style="font-size:22px;margin-bottom:8px">Administradores</h3><div id="adms"></div><p style="font-size:15px;margin-top:8px">Para entrar mais um: a pessoa abre o site, toca em Administrador e em Cadastrar novo administrador. O pedido aparece aqui para você aprovar.</p></div>
 </div></section>
 
 <section class="verm" id="vBolas" hidden><div class="wrap"><div class="cab"><h2>Bolas que saíram</h2><strong id="conta"></strong></div><div id="quadro"></div>
 <p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:8px"><button id="som" aria-pressed="false">Ligar som</button><button id="naoEu" hidden>Não sou eu, trocar nome</button></p></div></section>
 
 <dialog id="dlg"><p id="dlgTxt" style="font-weight:700"></p><div class="bt"><button id="dlgNao">Voltar</button><button id="dlgSim" class="go">Confirmar</button></div></dialog>
-<dialog id="dAdm"><form id="fAdm"><h2 id="admTit"></h2><p id="admTxt"></p><label>E-mail<input id="email" type="email" required autocomplete="username"></label><label>Senha<input id="senha" type="password" minlength="6" required autocomplete="current-password"></label><p id="admErro" role="alert" style="font-weight:700;color:#a3101f"></p><button class="go" id="admOk">Entrar</button><button type="button" id="esqueci" style="background:#f1dcd5;color:var(--ink)">Esqueci a senha</button><button type="button" id="admNao" style="background:#f1dcd5;color:var(--ink)">Voltar</button></form></dialog>
+<dialog id="dAdm"><form id="fAdm"><h2 id="admTit"></h2><p id="admTxt"></p><label id="lNome" hidden>Nome<input id="admNome" maxlength="30" autocomplete="name"></label><label>E-mail<input id="email" type="email" required autocomplete="username"></label><label>Senha<input id="senha" type="password" minlength="6" required autocomplete="current-password"></label><p id="admErro" role="alert" style="font-weight:700;color:#a3101f"></p><button class="go" id="admOk">Entrar</button><button type="button" id="admNovo" style="background:var(--pine)">Cadastrar novo administrador</button><button type="button" id="esqueci" style="background:#f1dcd5;color:var(--ink)">Esqueci a senha</button><button type="button" id="admNao" style="background:#f1dcd5;color:var(--ink)">Voltar</button></form></dialog>
 <div id="recado" role="status" hidden></div>
 <svg id="noel" viewBox="0 0 300 110" aria-hidden="true">
 <path d="M80 72Q150 40 205 62" fill="none" stroke="#ffc53d" stroke-width="3"/>
@@ -142,11 +144,11 @@ const LINHAS=[[0,6,12,18,24],[4,8,12,16,20]];for(let i=0;i<5;i++)LINHAS.push([0,
 const falta=(nums,set,modo)=>{const f=ix=>ix.filter(i=>nums[i]&&!set.has(nums[i])).length;return modo==='linha'?Math.min(...LINHAS.map(f)):f([...nums.keys()])};
 const chave=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
-let db,auth,admUid=null,uid=null,jogs={},carts={},jogo=null,marcas={},erros={},chamadas={},copias=null,vits=[],eu=mem.get('eu'),tela=mem.get('tela')||'inicio',pronto={},vistas=null,vistaId=null,girando=false,ocupado=false,dif=0,som=false,ac,fotoNova='',abertos=new Set(),errado=null;
+let db,auth,admUid=null,admins={},pedidos={},querAdm="",uid=null,jogs={},carts={},jogo=null,marcas={},erros={},chamadas={},copias=null,vits=[],eu=mem.get('eu'),tela=mem.get('tela')||'inicio',pronto={},vistas=null,vistaId=null,girando=false,ocupado=false,dif=0,som=false,ac,fotoNova='',abertos=new Set(),errado=null;
 // modo isolado: sorteio só neste aparelho, separado do jogo em grupo
 let modo=mem.get('modo')==='solo'?'solo':'grupo',soloB=[],soloV=0,soloGira=false;
 try{const x=JSON.parse(mem.get('solo')||'[]');if(Array.isArray(x))soloB=[...new Set(x)].filter(n=>Number.isInteger(n)&&n>0&&n<76)}catch{}soloV=soloB.length;
-const agora=()=>Date.now()+dif,sou=()=>!!uid&&uid===admUid,vencido=()=>!!jogo&&agora()>jogo.expira;
+const agora=()=>Date.now()+dif,ehAdm=i=>!!i&&(i===admUid||!!admins[i]),sou=()=>ehAdm(uid),vencido=()=>!!jogo&&agora()>jogo.expira;
 const bolas=()=>Object.entries(jogo?.bolas||{}).sort((a,b)=>a[1]-b[1]).map(([k])=>+k.slice(1)),gan=()=>jogo?.ganhadores||[];
 const cartas=id=>vencido()||!jogo?[]:Object.values(carts[id]||{}).sort((a,b)=>a.n-b.n);
 const feitas=(id,c)=>new Set(Object.keys(marcas[id]?.['c'+c.n]||{}).map(k=>+k.slice(1)));
@@ -172,7 +174,7 @@ function pinta(){
  if(jg)pintaJogador(gs,v);
  $('bSolo').hidden=!solo;$('bGrupo').hidden=solo;$('mSolo').setAttribute('aria-pressed',solo);$('mGrupo').setAttribute('aria-pressed',!solo);
  $('girarSolo').disabled=soloGira||soloB.length>=75;$('girarSolo').textContent=soloB.length>=75&&!soloGira?'Saíram todas as bolas':'Girar a bolinha';$('zeraSolo').disabled=soloGira||!soloB.length;
- if(adm&&!solo)pintaAdmin(set,v);
+ if(adm&&!solo)pintaAdmin(set,v);if(adm)pintaAdms();
 }
 function pintaJogador(gs,v){
  const j=jogs[eu],cs=j?cartas(eu):[];$('entrar').hidden=!!j;$('meu').hidden=!j;$('naoEu').hidden=!j;if(!j)return;
@@ -192,9 +194,14 @@ function pintaAdmin(set,v){
   return `<div class="jog">${retrato(x)}<span>${esc(x.nome)}<small>${n?`${n} ${n===1?'cartela':'cartelas'}, ${copias===null?'conferindo':bom?'<b class="ok">sem alteração</b>':'<b class="mau">CARTELA ALTERADA</b>'}`:'Sem cartela'}</small>${er.length?`<small class="mau">${er.length-fa} ${er.length-fa===1?'toque errado':'toques errados'}${fa?`, ${fa} bingo falso`:''}</small>`:''}</span>${n?`<button data-a="ver" data-j="${id}" aria-expanded="${ab}">${ab?'Fechar':'Ver cartela'}</button>`:`<button data-a="sair" data-j="${id}">Remover</button>`}${ab&&n?`<div class="cartelas">${cs.map(c=>{const m=feitas(x.id,c);return `<article class="cartela mini"><header><span>Cartela ${+c.n}</span></header>${topoCartela}${c.nums.map(k=>k?`<span class="${m.has(k)?'m':set.has(k)?'p':''}">${+k}</span>`:`<span class="m">${ESTRELA}</span>`).join('')}</div></article>`}).join('')}</div><small style="flex:1 0 100%">Contorno dourado: a bola saiu e a pessoa não marcou.</small>${vivo?`<button data-a="mais" data-j="${id}">Dar mais uma</button>`:''}<button data-a="tirar" data-j="${id}">Tirar cartelas</button>`:''}</div>`}).join('');
  $('blocoVit').hidden=!vits.length;$('vit').innerHTML=vits.map(x=>`<li><b>${esc(x.nome)}</b>, ${esc(new Date(x.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</li>`).join('');
 }
+function pintaAdms(){
+ const ps=Object.entries(pedidos);$('pedidos').hidden=!ps.length;
+ $('pedidos').innerHTML='<h3 style="font-size:21px">Quer ser administrador</h3>'+ps.map(([i,p])=>`<div class="jog"><span>${esc(p.nome)}<small>${esc(p.email)}</small></span><button data-p="sim" data-u="${esc(i)}">Aprovar</button><button data-p="nao" data-u="${esc(i)}">Recusar</button></div>`).join('');
+ $('adms').innerHTML=`<div class="jog"><span>Principal<small>${uid===admUid?'Você':'Primeiro a se cadastrar'}</small></span></div>`+Object.entries(admins).map(([i,n])=>`<div class="jog"><span>${esc(n)}${i===uid?'<small>Você</small>':''}</span>${i===uid?'':`<button data-p="tira" data-u="${esc(i)}">Remover</button>`}</div>`).join('');
+}
 let festejou=null;
 function chegou(){
- if(!['jogadores','cartelas','jogo','admin','marcas','chamadas','erros'].every(k=>pronto[k]))return;
+ if(!['jogadores','cartelas','jogo','admin','marcas','chamadas','erros','admins'].every(k=>pronto[k]))return;
  const id=jogo?.id||null,n=bolas().length,primeira=vistas===null;
  if(primeira){vistas=n;vistaId=id;festejou=jogo?.fim?id:null}else if(vistaId!==id){vistas=0;vistaId=id}
  if(gan().length&&festejou!==id){festejou=id;toca(true);festa()}
@@ -258,15 +265,29 @@ $('lista').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;c
  if(a==='mais')return da([id],1);
  if(a==='tirar'&&await pergunta(`Tirar as cartelas de ${nome}?`,'Tirar'))faz(()=>db.ref().update(limpa));
  if(a==='sair'&&await pergunta(`Remover ${nome} do bingo?`,'Remover'))faz(()=>db.ref().update({...limpa,['jogadores/'+id]:null,['erros/'+id]:null}))};
-$('souAdm').onclick=()=>{if(!pronto.admin)return recado('Ainda conectando. Tente de novo em instantes.');if(sou())return vai('admin');const novo=!admUid;$('admTit').textContent=novo?'Criar o administrador':'Entrar como administrador';$('admTxt').textContent=novo?'O primeiro a criar vira o único administrador. Invente uma senha só para o bingo.':'';$('admOk').textContent=novo?'Criar e entrar':'Entrar';$('esqueci').hidden=novo;$('admErro').textContent='';$('dAdm').showModal()};
-$('admNao').onclick=()=>$('dAdm').close();
-$('fAdm').onsubmit=async e=>{e.preventDefault();const m=$('email').value.trim(),s=$('senha').value;$('admOk').disabled=true;$('admErro').textContent='';
- try{let c;if(!admUid)try{c=await auth.createUserWithEmailAndPassword(m,s)}catch(x){if(x.code!=='auth/email-already-in-use')throw x;c=await auth.signInWithEmailAndPassword(m,s)}else c=await auth.signInWithEmailAndPassword(m,s);
-  if(!admUid)await db.ref('admin').set(c.user.uid);
-  if(c.user.uid!==admUid){await auth.signOut();throw{code:'outro'}}
+let jan='entrar';
+const janela=m=>{jan=m;const criar=m==='criar',novo=m==='novo';$('admTit').textContent=criar?'Criar o administrador':novo?'Novo administrador':'Entrar como administrador';
+ $('admTxt').textContent=criar?'O primeiro a criar vira o administrador principal. Invente uma senha só para o bingo.':novo?'Invente uma senha só para o bingo. Depois, outro administrador precisa aprovar você.':'';
+ $('lNome').hidden=!novo;$('admNome').required=novo;$('senha').autocomplete=m==='entrar'?'current-password':'new-password';$('admOk').textContent=criar?'Criar e entrar':novo?'Pedir para ser administrador':'Entrar';$('admNovo').hidden=$('esqueci').hidden=m!=='entrar';$('admErro').textContent=''};
+$('souAdm').onclick=()=>{if(!pronto.admin||!pronto.admins)return recado('Ainda conectando. Tente de novo em instantes.');if(sou())return vai('admin');janela(admUid?'entrar':'criar');if(admUid&&uid&&querAdm===uid)$('admErro').textContent='Seu cadastro ainda espera a aprovação de um administrador.';$('dAdm').showModal()};
+$('admNovo').onclick=()=>{janela('novo');$('admNome').focus()};
+$('admNao').onclick=()=>jan==='novo'?janela('entrar'):$('dAdm').close();
+$('fAdm').onsubmit=async e=>{e.preventDefault();const m=$('email').value.trim(),p=$('senha').value,nome=$('admNome').value.trim();$('admOk').disabled=true;$('admErro').textContent='';
+ const cria=async()=>{try{return await auth.createUserWithEmailAndPassword(m,p)}catch(x){if(x.code!=='auth/email-already-in-use')throw x;try{return await auth.signInWithEmailAndPassword(m,p)}catch{throw{code:'existe'}}}};
+ try{if(jan==='novo'&&!nome)throw{code:'nome'};
+  const c=jan==='entrar'?await auth.signInWithEmailAndPassword(m,p):await cria(),id=c.user.uid;
+  if(jan==='criar'&&!admUid)await db.ref('admin').set(id);
+  if(!ehAdm(id)){
+   if(jan==='novo'){await db.ref('pedidos/'+id).set({nome,email:c.user.email});querAdm=id;$('senha').value='';$('dAdm').close();recado('Pedido enviado! Assim que um administrador aprovar, você entra sozinho.');throw null}
+   const ped=(await db.ref('pedidos/'+id).once('value')).val();if(ped){querAdm=id;throw{code:'espera'}}
+   await auth.signOut();throw{code:'outro'}}
   $('senha').value='';$('dAdm').close();vai('admin')}
- catch(x){$('admErro').textContent={'outro':'Esta conta não é a do administrador.','auth/weak-password':'Use uma senha com 6 letras ou mais.','auth/operation-not-allowed':'Falta ativar E-mail/senha no Firebase, em Authentication.','auth/network-request-failed':'Sem internet. Tente de novo.','auth/too-many-requests':'Muitas tentativas. Espere um pouco.'}[x.code]||'E-mail ou senha não conferem.'}
+ catch(x){if(x)$('admErro').textContent={'nome':'Escreva seu nome.','existe':'Este e-mail já tem cadastro com outra senha. Volte e toque em Esqueci a senha.','espera':'Seu cadastro ainda espera a aprovação de um administrador.','outro':'Esta conta não é de administrador. Toque em Cadastrar novo administrador para pedir.','auth/invalid-email':'Este e-mail não é válido.','auth/weak-password':'Use uma senha com 6 letras ou mais.','auth/operation-not-allowed':'Falta ativar E-mail/senha no Firebase, em Authentication.','auth/network-request-failed':'Sem internet. Tente de novo.','auth/too-many-requests':'Muitas tentativas. Espere um pouco.'}[x.code]||'E-mail ou senha não conferem.'}
  $('admOk').disabled=false};
+$('painel').addEventListener('click',async e=>{const b=e.target.closest('[data-p]');if(!b)return;const u=b.dataset.u,a=b.dataset.p;
+ if(a==='sim'){const p=pedidos[u];if(p&&await pergunta(`Aprovar ${p.nome} (${p.email}) como administrador? Essa pessoa vai poder girar, gerar cartelas e aprovar outros.`,'Aprovar'))faz(()=>db.ref().update({['admins/'+u]:p.nome,['pedidos/'+u]:null}))}
+ if(a==='nao')faz(()=>db.ref('pedidos/'+u).remove());
+ if(a==='tira'&&await pergunta(`Tirar ${admins[u]} dos administradores?`,'Tirar'))faz(()=>db.ref('admins/'+u).remove())});
 $('esqueci').onclick=async()=>{const m=$('email').value.trim();if(!m)return $('admErro').textContent='Escreva seu e-mail primeiro.';try{await auth.sendPasswordResetEmail(m)}catch{}$('admErro').textContent='Se este for o e-mail do administrador, chega uma mensagem para trocar a senha.'};
 
 $('sair').onclick=()=>{auth.signOut();vai('inicio')};
@@ -291,13 +312,14 @@ if(!CONFIG.apiKey){aviso('Este bingo ainda não foi ligado ao banco de dados.');
 else if(!window.firebase)aviso('Não consegui carregar. Confira a internet e abra de novo.');
 else{firebase.initializeApp(CONFIG);auth=firebase.auth();db=firebase.database();
  const erro=()=>aviso('O banco recusou a leitura. O administrador precisa conferir as regras no Firebase.');
- const ouve=(k,f)=>db.ref(k).on('value',s=>{f(s.val());pronto[k]=true;chegou()},erro);
- ouve('admin',v=>admUid=v);ouve('jogadores',v=>jogs=v||{});ouve('cartelas',v=>carts=v||{});ouve('jogo',v=>jogo=v);ouve('marcas',v=>marcas=v||{});ouve('erros',v=>erros=v||{});ouve('chamadas',v=>chamadas=v||{});
+ let ligou=false;const ouve=(k,f)=>db.ref(k).on('value',s=>{f(s.val());pronto[k]=true;chegou()},erro);
+ ouve('admin',v=>admUid=v);ouve('admins',v=>{admins=v||{};if(querAdm&&querAdm===uid&&sou()){querAdm='';recado('Você foi aprovado como administrador!');tela='admin';mem.set('tela','admin')}setTimeout(segue,0)});ouve('jogadores',v=>jogs=v||{});ouve('cartelas',v=>carts=v||{});ouve('jogo',v=>jogo=v);ouve('marcas',v=>marcas=v||{});ouve('erros',v=>erros=v||{});ouve('chamadas',v=>chamadas=v||{});
  db.ref('vitorias').limitToLast(10).on('value',s=>{vits=Object.values(s.val()||{}).reverse();if(vistas!==null)pinta()},()=>{});
  db.ref('.info/serverTimeOffset').on('value',s=>dif=s.val()||0);
  let ja=false;db.ref('.info/connected').on('value',s=>{if(s.val()){ja=true;aviso('')}else if(ja)aviso('Sem internet. Tentando voltar; suas cartelas estão guardadas.')});
  setTimeout(()=>{if(!ja)aviso('Está demorando para conectar. Confira a internet.')},10000);
- let ligou=false;const segue=()=>{if(sou()&&!ligou){ligou=true;db.ref('copias').on('value',s=>{copias=s.val()||{};if(vistas!==null){pinta();confere()}},()=>{ligou=false;copias=null})}};
+ const segue=()=>{if(!sou()){pedidos={};copias=null;ligou=false;db.ref('pedidos').off();db.ref('copias').off()}
+  if(sou()&&!ligou){ligou=true;let ant=-1;db.ref('pedidos').on('value',s=>{pedidos=s.val()||{};const n=Object.keys(pedidos).length;if(n>ant&&n)recado('Tem gente pedindo para ser administrador.');ant=n;if(vistas!==null)pinta()},()=>{pedidos={}});db.ref('copias').on('value',s=>{copias=s.val()||{};if(vistas!==null){pinta();confere()}},()=>{ligou=false;copias=null})}};
  auth.onAuthStateChanged(u=>{uid=u?.uid||null;segue();if(vistas!==null)pinta()});db.ref('admin').on('value',()=>setTimeout(segue,0));
  setInterval(()=>{if(vistas!==null&&vencido()!==pronto.v){pronto.v=vencido();pinta()}},5000)}
 }
