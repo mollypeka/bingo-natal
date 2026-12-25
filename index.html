@@ -86,7 +86,7 @@ dialog form{display:grid;gap:12px}dialog .bt{display:flex;flex-wrap:wrap;gap:8px
 <path d="M62 270H238L243 284H57z" fill="#12603b"/></svg></div>
 <div><div id="ultima" class="enfeite" aria-live="polite"></div><div id="recentes"></div></div></div></div>
 
-<section id="vInicio" class="neve" style="min-height:45vh"><div class="wrap casa"><h2>Como você vai entrar?</h2><button class="j" id="souJog">Jogador</button><button class="a" id="souAdm">Administrador</button></div></section>
+<section id="vInicio" class="neve" style="min-height:45vh"><div class="wrap casa"><h2>Como você vai entrar?</h2><button class="j" id="souJog">Jogador</button><button class="a" id="souAdm">Administrador</button><button id="cadAdm" style="font-size:20px;min-height:60px">Cadastrar administrador</button></div></section>
 
 <section id="vJogador" class="neve" hidden style="min-height:45vh"><div class="wrap">
 <form id="entrar" hidden><h2>Quem é você?</h2><label class="pega"><span id="previa" class="foto g" aria-hidden="true">+</span><span id="fotoTxt">Colocar foto de perfil</span><input id="foto" type="file" accept="image/*"></label><input id="nome" aria-label="Seu nome" placeholder="Seu nome" maxlength="30" required autocomplete="name"><button class="go">Entrar no bingo</button></form>
@@ -270,8 +270,9 @@ const janela=m=>{jan=m;const criar=m==='criar',novo=m==='novo';$('admTit').textC
  $('admTxt').textContent=criar?'O primeiro a criar vira o administrador principal. Invente uma senha só para o bingo.':novo?'Invente uma senha só para o bingo. Depois, outro administrador precisa aprovar você.':'';
  $('lNome').hidden=!novo;$('admNome').required=novo;$('senha').autocomplete=m==='entrar'?'current-password':'new-password';$('admOk').textContent=criar?'Criar e entrar':novo?'Pedir para ser administrador':'Entrar';$('admNovo').hidden=$('esqueci').hidden=m!=='entrar';$('admErro').textContent=''};
 $('souAdm').onclick=()=>{if(!pronto.admin||!pronto.admins)return recado('Ainda conectando. Tente de novo em instantes.');if(sou())return vai('admin');janela(admUid?'entrar':'criar');if(admUid&&uid&&querAdm===uid)$('admErro').textContent='Seu cadastro ainda espera a aprovação de um administrador.';$('dAdm').showModal()};
+$('cadAdm').onclick=()=>{if(!pronto.admin||!pronto.admins)return recado('Ainda conectando. Tente de novo em instantes.');if(sou())return vai('admin');janela(admUid?'novo':'criar');$('dAdm').showModal();(admUid?$('admNome'):$('email')).focus()};
 $('admNovo').onclick=()=>{janela('novo');$('admNome').focus()};
-$('admNao').onclick=()=>jan==='novo'?janela('entrar'):$('dAdm').close();
+$('admNao').onclick=()=>$('dAdm').close();
 $('fAdm').onsubmit=async e=>{e.preventDefault();const m=$('email').value.trim(),p=$('senha').value,nome=$('admNome').value.trim();$('admOk').disabled=true;$('admErro').textContent='';
  const cria=async()=>{try{return await auth.createUserWithEmailAndPassword(m,p)}catch(x){if(x.code!=='auth/email-already-in-use')throw x;try{return await auth.signInWithEmailAndPassword(m,p)}catch{throw{code:'existe'}}}};
  try{if(jan==='novo'&&!nome)throw{code:'nome'};
